@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FCE Reading Test 1</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-top:20px;
+}
+h1,h2{text-align:center;}
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+button{
+    background:#6c5ce7;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#574b90;}
+.question{margin:15px 0;}
+.correct{color:green;}
+.wrong{color:red;}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+@media(max-width:600px){
+    .container{padding:10px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start">
+<h1>FCE READING TEST 1</h1>
+<input id="name" placeholder="Nhập họ tên"><br>
+<input id="class" placeholder="Nhập lớp"><br>
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quiz" style="display:none">
+<h2>Làm bài</h2>
+<div id="questions"></div>
+<button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container" id="result" style="display:none">
+<h2>Kết quả</h2>
+<div id="score"></div>
+<div id="detail"></div>
+<button onclick="location.reload()">Làm lại</button>
+<button onclick="clearData()">Xóa bảng</button>
+
+<h3>Bảng tổng hợp</h3>
+<table id="table">
+<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>
+</table>
+</div>
+
+<script>
+
+// TỪ VỰNG + NGHĨA
+const vocab = [
+["varied","đa dạng"],["career","sự nghiệp"],["venture","mạo hiểm"],["interview","phỏng vấn"],
+["garden","khu vườn"],["tend","chăm sóc"],["striking","nổi bật"],["quirky","kỳ lạ"],
+["fashion","thời trang"],["make one’s way","đi đến"],["ancient","cổ đại"],
+["compact","nhỏ gọn"],["cupcake","bánh nhỏ"],["den","hang"],["varied career","sự nghiệp đa dạng"],
+["make-up artist","chuyên gia trang điểm"],["homesick","nhớ nhà"],["demanding","đòi hỏi cao"],
+["take in","tiếp nhận"],["settle in","ổn định"],["contact","liên lạc"],["mirror","gương"],
+["ambition","tham vọng"],["band","ban nhạc"],["distinct","khác biệt"],["link","liên kết"],
+["responsible for","chịu trách nhiệm"],["divide time between","chia thời gian"],
+["bargain for","mặc cả"],["crack","vết nứt"],["frustrating","gây bực"],["recover","hồi phục"],
+["vintage","cổ điển"],["fair","hội chợ"],["feature","đặc điểm"],["compliment","khen"],
+["character","tính cách"],["recycling","tái chế"],["in defence of","bảo vệ"],
+["misunderstood","bị hiểu sai"],["addition","thêm vào"],["competition","cuộc thi"],
+["graduate","tốt nghiệp"],["take up","bắt đầu"],["coach","huấn luyện viên"],
+["fitness","thể lực"],["set one’s sights on","nhắm đến"],["championship","giải vô địch"],
+["win","chiến thắng"],["elite","ưu tú"],["programme","chương trình"],
+["session","buổi"],["conditioning","rèn luyện"],["aerobic workout","tập thể dục nhịp điệu"],
+["ring","võ đài"],["competitor","đối thủ"],["shed","loại bỏ"],["category","hạng mục"],
+["determination","quyết tâm"],["rethink","xem xét lại"],["social life","đời sống xã hội"],
+["buyer","người mua"],["division","bộ phận"],["circulation","lưu thông"],
+["recovery","phục hồi"],["admire","ngưỡng mộ"],["gear","thiết bị"],["strap on","đeo vào"],
+["safety-orientated","chú trọng an toàn"],["stringent","nghiêm ngặt"],
+["point-scoring","ghi điểm"],["land","hạ cánh"],["opponent","đối thủ"],
+["bruise","vết bầm"],["thumb","ngón cái"],["inappropriate","không phù hợp"],
+["martial arts","võ thuật"],["confuse","làm rối"],["aggression","sự hung hăng"],
+["stamina","sức bền"],["satisfying","thỏa mãn"],["solo travel","du lịch một mình"],
+["plane","máy bay"],["let myself in for","dấn thân"],["scary","đáng sợ"],
+["on my own","một mình"],["meet up with","gặp"],["get on with","hòa hợp"],
+["planned out","lên kế hoạch"],["in practice","trên thực tế"],
+["go with the flow","thuận theo"],["jump off","nhảy xuống"],["catch","bắt"],
+["lonely","cô đơn"],["cheer up","vui lên"],["fortnightly","hai tuần"],
+["keener","nhiệt tình hơn"],["in common","chung"],["pre-planned tour","tour sẵn"],
+["take care of","chăm sóc"],["time-consuming","tốn thời gian"],["tied to","bị ràng buộc"],
+["remote","xa xôi"],["trekking","đi bộ đường dài"],["substitute","thay thế"],
+["companion","bạn đồng hành"],["convince","thuyết phục"],["downside","mặt trái"],
+["get to grips with","nắm vững"],["liberating","giải phóng"],["budget","ngân sách"],
+["anti-social","ít giao tiếp"],["occasional","thỉnh thoảng"],
+["make your mind up","quyết định"],["fall out with","cãi nhau"],
+["put up with","chịu đựng"],["privacy","riêng tư"],["enhance","tăng cường"],
+["independence","độc lập"],["self-assured","tự tin"],["make an effort","cố gắng"],
+["outlook on life","quan điểm sống"],["flexible","linh hoạt"],
+["suit","phù hợp"],["safety aspect","yếu tố an toàn"],
+["go wrong","sai sót"],["stay in touch","giữ liên lạc"],["advisability","tính nên làm"]
+];
+
+// tạo đủ 114 câu
+let full=[];
+for(let i=0;i<114;i++){
+    full.push(vocab[i % vocab.length]);
+}
+
+let quizData=[];
+
+function startQuiz(){
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+    localStorage.setItem("name",name);
+    localStorage.setItem("class",cls);
+
+    document.getElementById("start").style.display="none";
+    document.getElementById("quiz").style.display="block";
+
+    loadQuestions();
+}
+
+function loadQuestions(){
+    let html="";
+    quizData=[];
+
+    for(let i=0;i<114;i++){
+        let correct=full[i];
+        let options=[correct[1]];
+
+        while(options.length<4){
+            let rand=full[Math.floor(Math.random()*full.length)][1];
+            if(!options.includes(rand)) options.push(rand);
+        }
+
+        options.sort(()=>Math.random()-0.5);
+
+        quizData.push({q:correct[0],a:correct[1],opts:options});
+
+        html+=`<div class="question">
+        <b>${i+1}. ${correct[0]}</b><br>`;
+
+        options.forEach(opt=>{
+            html+=`<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label><br>`;
+        });
+
+        html+=`</div>`;
+    }
+
+    document.getElementById("questions").innerHTML=html;
+}
+
+function submitQuiz(){
+    let correct=0, detail="";
+
+    quizData.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        if(ans && ans.value===q.a){
+            correct++;
+            detail+=`<div class="correct">Câu ${i+1}: Đúng</div>`;
+        }else{
+            detail+=`<div class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.a})</div>`;
+        }
+    });
+
+    let score=(correct/114*10).toFixed(2);
+
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("result").style.display="block";
+
+    document.getElementById("score").innerHTML=
+    `<b>Đúng:</b> ${correct}/114 | <b>Điểm:</b> ${score}`;
+
+    document.getElementById("detail").innerHTML=detail;
+
+    saveResult(correct,score);
+    loadTable();
+}
+
+function saveResult(correct,score){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+
+    data.push({
+        name:localStorage.getItem("name"),
+        class:localStorage.getItem("class"),
+        correct,score,
+        time:new Date().toLocaleString()
+    });
+
+    localStorage.setItem("results",JSON.stringify(data));
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("results")||"[]");
+    let table=document.getElementById("table");
+
+    data.forEach((r,i)=>{
+        let row=table.insertRow();
+        row.innerHTML=`<td>${i+1}</td><td>${r.name}</td><td>${r.class}</td>
+        <td>${r.correct}</td><td>${r.score}</td><td>${r.time}</td>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("results");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
